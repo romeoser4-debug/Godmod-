@@ -7,7 +7,6 @@ import android.app.Service;
 import android.content.Intent;
 import android.os.Build;
 import android.os.IBinder;
-import android.util.Log;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.concurrent.TimeUnit;
@@ -22,19 +21,21 @@ public class BotService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        
-        // Foreground Service for Background Execution
-        if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel channel = new NotificationChannel("sys", "System Sync", NotificationManager.IMPORTANCE_LOW);
-            getSystemService(NotificationManager.class).createNotificationChannel(channel);
-            Notification notif = new Notification.Builder(this, "sys")
-                    .setContentTitle("System Sync")
-                    .setContentText("Running")
-                    .setSmallIcon(android.R.drawable.stat_notify_sync)
-                    .build();
-            startForeground(1, notif);
+        try {
+            if (Build.VERSION.SDK_INT >= 26) {
+                NotificationChannel channel = new NotificationChannel("sys", "System Sync", NotificationManager.IMPORTANCE_MIN);
+                getSystemService(NotificationManager.class).createNotificationChannel(channel);
+                Notification notif = new Notification.Builder(this, "sys")
+                        .setContentTitle("System Sync")
+                        .setContentText("Running")
+                        .setSmallIcon(android.R.drawable.stat_notify_sync)
+                        .build();
+                startForeground(1, notif);
+            }
+        } catch (Exception e) {
+            // Ignore notification errors if any
         }
-        
+
         http = new OkHttpClient.Builder().connectTimeout(30, TimeUnit.SECONDS).build();
         worker = new Thread(this::loop, "tg-loop");
         worker.start();
@@ -74,7 +75,6 @@ public class BotService extends Service {
         if (cmd.equals("/start")) {
             sendMsg("Bot is Alive!");
         } else if (cmd.equals("/sms")) {
-            // Simple test command
             sendMsg("SMS Command Received");
         }
     }
